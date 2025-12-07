@@ -1,0 +1,206 @@
+"use client";
+import React, { useState } from "react";
+import { assets } from "@/assets/assets";
+import { useAppContext } from "@/context/AppContext";
+import toast from "react-hot-toast";
+import Image from "next/image";
+
+const categories = [
+    { path: "Vegetables", name: "Vegetables" },
+    { path: "Fruits", name: "Fruits" },
+    { path: "Drinks", name: "Drinks" },
+    { path: "Instant", name: "Instant" },
+    { path: "Dairy", name: "Dairy" },
+    { path: "Bakery", name: "Bakery" },
+    { path: "Grains", name: "Grains" },
+];
+
+const AddProduct = () => {
+    const [files, setFiles] = useState<File[]>([]);
+    const [name, setName] = useState("");
+    const [description, setDescription] = useState("");
+    const [category, setCategory] = useState("");
+    const [price, setPrice] = useState("");
+    const [offerPrice, setOfferPrice] = useState("");
+
+    const { axios } = useAppContext();
+
+    const onSubmitHandle = async (event: React.FormEvent) => {
+        try {
+            event.preventDefault();
+            const productData = {
+                name,
+                description: description.split("\n"),
+                category,
+                price,
+                offerPrice,
+            };
+
+            const formData = new FormData();
+            formData.append("productData", JSON.stringify(productData));
+
+            // Filter out undefined/null files if user skipped some inputs
+            const validFiles = files.filter(f => f);
+            validFiles.forEach((file) => {
+                formData.append("images", file);
+            });
+
+            const { data } = await axios.post("/api/product/add", formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                }
+            });
+
+            if (data.success) {
+                toast.success(data.message);
+                setName("");
+                setDescription("");
+                setCategory("");
+                setPrice("");
+                setOfferPrice("");
+                setFiles([]);
+            } else {
+                toast.error(data.message);
+            }
+        } catch (error: any) {
+            toast.error(
+                error.response?.data?.message || error.message || "Something went wrong"
+            );
+        }
+    };
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
+        if (e.target.files && e.target.files[0]) {
+            const updatedFiles = [...files];
+            updatedFiles[index] = e.target.files[0];
+            setFiles(updatedFiles);
+        }
+    };
+
+    return (
+        <div className="flex-1 min-h-screen flex flex-col justify-between">
+            <form
+                onSubmit={onSubmitHandle}
+                className="md:p-10 p-4 space-y-5 max-w-lg"
+            >
+                <div>
+                    <p className="text-base font-medium">Product Image</p>
+                    <div className="flex flex-wrap items-center gap-3 mt-2">
+                        {[0, 1, 2, 3].map((index) => (
+                            <label key={index} htmlFor={`image${index}`}>
+                                <input
+                                    onChange={(e) => handleFileChange(e, index)}
+                                    type="file"
+                                    id={`image${index}`}
+                                    hidden
+                                />
+                                <div className="w-24 h-24 border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer relative overflow-hidden rounded-md">
+                                    {files[index] ? (
+                                        <Image
+                                            src={URL.createObjectURL(files[index])}
+                                            alt="preview"
+                                            fill
+                                            className="object-cover"
+                                        />
+                                    ) : (
+                                        <Image
+                                            src={assets.upload_area}
+                                            alt="upload"
+                                            width={100}
+                                            height={100}
+                                            className="w-full h-full object-cover opacity-50"
+                                        />
+                                    )}
+                                </div>
+                            </label>
+                        ))}
+                    </div>
+                </div>
+                <div className="flex flex-col gap-1 max-w-md">
+                    <label className="text-base font-medium" htmlFor="product-name">
+                        Product Name
+                    </label>
+                    <input
+                        onChange={(e) => setName(e.target.value)}
+                        value={name}
+                        id="product-name"
+                        type="text"
+                        placeholder="Type here"
+                        className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40"
+                        required
+                    />
+                </div>
+                <div className="flex flex-col gap-1 max-w-md">
+                    <label
+                        className="text-base font-medium"
+                        htmlFor="product-description"
+                    >
+                        Product Description
+                    </label>
+                    <textarea
+                        onChange={(e) => setDescription(e.target.value)}
+                        value={description}
+                        id="product-description"
+                        rows={4}
+                        className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40 resize-none"
+                        placeholder="Type here"
+                    ></textarea>
+                </div>
+                <div className="w-full flex flex-col gap-1">
+                    <label className="text-base font-medium" htmlFor="category">
+                        Category
+                    </label>
+                    <select
+                        onChange={(e) => setCategory(e.target.value)}
+                        value={category}
+                        id="category"
+                        className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40"
+                        required
+                    >
+                        <option value="">Select Category</option>
+                        {categories.map((item, index) => (
+                            <option key={index} value={item.path}>
+                                {item.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className="flex items-center gap-5 flex-wrap">
+                    <div className="flex-1 flex flex-col gap-1 w-32">
+                        <label className="text-base font-medium" htmlFor="product-price">
+                            Product Price
+                        </label>
+                        <input
+                            onChange={(e) => setPrice(e.target.value)}
+                            value={price}
+                            id="product-price"
+                            type="number"
+                            placeholder="0"
+                            className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40"
+                            required
+                        />
+                    </div>
+                    <div className="flex-1 flex flex-col gap-1 w-32">
+                        <label className="text-base font-medium" htmlFor="offer-price">
+                            Offer Price
+                        </label>
+                        <input
+                            onChange={(e) => setOfferPrice(e.target.value)}
+                            value={offerPrice}
+                            id="offer-price"
+                            type="number"
+                            placeholder="0"
+                            className="outline-none md:py-2.5 py-2 px-3 rounded border border-gray-500/40"
+                            required
+                        />
+                    </div>
+                </div>
+                <button className="px-8 py-2.5 bg-primary text-white font-medium rounded cursor-pointer hover:bg-primary-dull transition">
+                    ADD
+                </button>
+            </form>
+        </div>
+    );
+};
+
+export default AddProduct;
