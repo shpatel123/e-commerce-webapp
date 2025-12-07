@@ -17,7 +17,7 @@ const Cart = () => {
         getCartAmount,
         axios,
         user,
-        setCartItem, // Used to clear cart
+        setCartItem,
     } = useAppContext();
 
     const [cartArray, setCartArray] = useState<any[]>([]);
@@ -31,8 +31,6 @@ const Cart = () => {
         for (const key in cartItem) {
             const product = products.find((item) => item._id === key);
             if (product) {
-                // We create a new object to avoid mutating state directly, though finding returns reference
-                // but here we are pushing to tempArray. Best to clone if modifying.
                 let productClone = { ...product };
                 productClone.quantity = cartItem[key];
                 tempArray.push(productClone);
@@ -43,7 +41,7 @@ const Cart = () => {
 
     const getUserAddress = async () => {
         try {
-            const { data } = await axios.get("/api/address/get"); // GET request now, userId from token
+            const { data } = await axios.get("/api/address/get");
             if (data.success) {
                 setAddresses(data.address);
                 if (data.address.length > 0) {

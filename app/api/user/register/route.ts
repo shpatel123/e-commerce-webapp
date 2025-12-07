@@ -33,9 +33,9 @@ export async function POST(req: NextRequest) {
 
         response.cookies.set("token", token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production", // Simplified check
-            sameSite: "strict", // Safer for same-origin
-            maxAge: 7 * 24 * 60 * 60, // 7 days in seconds
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge: 7 * 24 * 60 * 60,
             path: "/",
         });
 

@@ -29,9 +29,6 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         await connectDB();
         const { id } = await params;
         const body = await req.json();
-
-        // Exclude image from update for now as per plan, unless we handle file upload here too (which is complex for PUT raw json)
-        // Assuming body contains fields like name, description, price, etc.
         const updatedProduct = await Product.findByIdAndUpdate(id, body, { new: true });
 
         return NextResponse.json({ success: true, message: "Product updated", product: updatedProduct });

@@ -68,10 +68,6 @@ const AddAddress = () => {
 
     useEffect(() => {
         if (!user) {
-            // Wait for user load?
-            // Since fetchUser might be async, we might be redirected incorrectly if we don't wait.
-            // But assuming middleware or protected route logic elsewhere, or just simple check:
-            // router.push("/cart"); // Don't aggressive redirect here without loading state check
         }
     }, [user, router]);
 

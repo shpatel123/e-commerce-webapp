@@ -4,8 +4,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import axios from "axios";
 
-// Constants
-// You might want to move this to a separate file or env variable
+
 const CURRENCY = process.env.NEXT_PUBLIC_CURRENCY || "$";
 
 interface AppContextType {
@@ -45,7 +44,7 @@ export const AppContextProvider = ({ children }: { children: ReactNode }) => {
     // Setup axios defaults
     useEffect(() => {
         axios.defaults.withCredentials = true;
-        // In Next.js, we can just use relative paths for internal API
+
     }, []);
 
     const fetchSeller = async () => {

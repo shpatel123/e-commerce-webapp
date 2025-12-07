@@ -8,7 +8,7 @@ import ProductCard from "@/components/ProductCard";
 const ProductCategory = () => {
     const { products } = useAppContext();
     const params = useParams();
-    const category = params.category as string; // in Next.js App router [category] is usually string
+    const category = params.category as string;
 
     const searchCategory = categories.find(
         (item: any) => item.path.toLowerCase() === category
